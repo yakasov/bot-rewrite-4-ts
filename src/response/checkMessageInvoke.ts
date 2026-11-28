@@ -15,9 +15,9 @@ import {
   getRandomResponse,
   sendCustomResponse,
 } from "./messageResponders";
-import { GenericStringObject } from "../types/Generic.js";
+import { GenericStringOrListObject } from "../types/Generic.js";
 
-const responses: GenericStringObject = responsesJson as GenericStringObject;
+const responses: GenericStringOrListObject = responsesJson as GenericStringOrListObject;
 
 /**
  * Handles miscellaneous invocations and subsequent functions.
@@ -56,7 +56,11 @@ export async function checkMessageInvoke(
 
   for (const [key, value] of Object.entries(responses)) {
     if (` ${message.content.toLowerCase()} `.includes(` ${key} `)) {
-      await sendCustomResponse(message, key, value);
+      if (typeof value == "string") {
+        await sendCustomResponse(message, key, value);
+      } else {
+        await sendCustomResponse(message, key, value[Math.floor(Math.random() * value.length)]);
+      }
       return;
     }
   }

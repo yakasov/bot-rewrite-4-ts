@@ -48,6 +48,9 @@ export async function handleVoiceTranscriptPartial(
   // await checkSwears(guildId, userId, newText, context);
 }
 
+/**
+ * Ultimately this could be skipped for {@link checkSwears} but any extra processing can be put here
+ */
 export async function handleVoiceTranscriptFull(
   guildId: string,
   userId: string,
@@ -57,6 +60,15 @@ export async function handleVoiceTranscriptFull(
   await checkSwears(guildId, userId, text, context);
 }
 
+/**
+ * Add +1 to user nickname if they swear.
+ * This updates the nickname in place, eg from [10] John to [11] John
+ * 
+ * @param guildId 
+ * @param userId 
+ * @param text this should be the full transcript ideally
+ * @param context 
+ */
 async function checkSwears(
   guildId: string,
   userId: string,
