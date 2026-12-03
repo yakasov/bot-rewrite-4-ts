@@ -11,7 +11,8 @@
     "mainGuild": "271381095990296576",
     "birthdayChannel": "509089139853885440",
     "birthdayRole": "892388551671574568",
-    "fortniteChannel": "1294272060113158144"
+    "fortniteChannel": "1294272060113158144",
+    "deployGuilds": ["271381095990296576", "654783762529255446"]
   },
 
   "minecraft": {

@@ -24,5 +24,6 @@ export enum MinecraftQueryStates {
 export enum PresenceStates {
   SPLASH = 0,
   WEATHER_A = 1,
-  WEATHER_B = 2
+  WEATHER_B = 2,
+  UDM = 3
 }

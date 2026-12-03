@@ -35,19 +35,21 @@ async function deployCommands() {
       `Started refreshing ${commands.length} application (/) commands.`
     );
 
-    const data: any = await rest.put(
-      Routes.applicationGuildCommands(
-        KEYS.DISCORD_CLIENT_ID,
-        config.ids.mainGuild
-      ),
-      { body: commands }
-    );
-
-    console.log(
-      `Successfully reloaded ${
-        (data as any[]).length
-      } application (/) commands.`
-    );
+    for (const guild of config.ids.deployGuilds) {
+      const data: any = await rest.put(
+        Routes.applicationGuildCommands(
+          KEYS.DISCORD_CLIENT_ID,
+          guild
+        ),
+        { body: commands }
+      );
+      
+      console.log(
+        `Successfully reloaded ${
+          (data as any[]).length
+        } application (/) commands in guild ${guild}.`
+      );
+    }
   } catch (error) {
     console.error("deployCommands Error", error);
   }

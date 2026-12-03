@@ -28,6 +28,8 @@ export interface Config {
     birthdayChannel: string;
     birthdayRole: string;
     fortniteChannel: string;
+
+    deployGuilds: string[];
   }
 
   minecraft: {

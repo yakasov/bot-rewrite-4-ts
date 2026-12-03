@@ -12,6 +12,7 @@ import { checkDeadlockForum } from "../tasks/checkDeadlockForum";
 import { rollingPresence } from "../tasks/rollingPresence.js";
 import { checkWeather } from "../tasks/checkWeather.js";
 import { PresenceStates } from "../types/RunStateEnums.js";
+import { checkUDM } from "../tasks/checkUDM.js";
 
 export async function handleClientReady(context: BotContext): Promise<void> {
   console.log(
@@ -25,6 +26,7 @@ export async function handleClientReady(context: BotContext): Promise<void> {
   checkDeadlockForum(context);
   await checkBirthdays(context, true);
   await checkWeather(context);
+  await checkUDM(context);
 
   context.runState.presence = PresenceStates.SPLASH;
   context.splash = getRandomSplash();
@@ -49,7 +51,8 @@ export async function handleClientReady(context: BotContext): Promise<void> {
     getTime({ minutes: 10 })
   );
   setInterval(() => rollingPresence(context), getTime({ seconds: 10 }));
-  setInterval(() => checkWeather(context), getTime({ minutes: 10 }))
+  setInterval(() => checkUDM(context), getTime({ seconds: 10 }));
+  setInterval(() => checkWeather(context), getTime({ minutes: 10 }));
   setInterval(() => checkVoiceChannels(context), getTime({ seconds: 15 }));
   setInterval(() => saveStatsToDatabase(context), getTime({ minutes: 3 }));
   setInterval(backupStatsFromDatabaseToJSON, getTime({ minutes: 15 }));

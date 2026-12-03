@@ -3,6 +3,7 @@ import { Config } from "./Config";
 import { RunState as RunState } from "./RunState";
 import { ChanceResponse } from "./ChanceResponse";
 import { Stats } from "./Stats";
+import { UDMStats } from "./UDMStats"
 import { CurrentWeather, Weather } from "openweather-api-node";
 
 export interface BotContext {
@@ -15,5 +16,6 @@ export interface BotContext {
   splash: string;
   stats?: Stats;
   weather?: CurrentWeather;
+  udm: UDMStats;
   uptime: number;
 }

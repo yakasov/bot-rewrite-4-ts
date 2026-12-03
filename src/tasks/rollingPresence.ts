@@ -23,6 +23,12 @@ export async function rollingPresence(context: BotContext): Promise<void> {
       context,
       `Humidity ${context.weather?.weather.humidity}%, ${context.weather?.weather.description}`
     );
+    context.runState.presence = PresenceStates.UDM;
+  } else if (context.runState.presence === PresenceStates.UDM) {
+    setPresence(
+      context,
+      `${context.udm.downloadMbps} Mbps ↓, ${context.udm.uploadMbps} Mbps ↑`
+    );
     context.runState.presence = PresenceStates.SPLASH;
   }
 }
