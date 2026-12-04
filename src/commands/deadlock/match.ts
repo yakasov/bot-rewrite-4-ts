@@ -74,7 +74,7 @@ async function tryGetMatchData(
   const message = `
 Match ID: ${matchInfo.match_id}
 
-**Start Time:** ${matchInfo.start_time}
+**Start Time:** ${new Date(matchInfo.start_time * 1000).toLocaleString()}
 **Winning Team:** ${matchInfo.winning_team === 0 ? "The Archmother" : "The Hidden King"}
 **Duration:** ${sToMS(matchInfo.duration_s)}
 **High Skill Range?:** ${f(matchInfo.is_high_skill_range_parties)}
@@ -114,9 +114,6 @@ function f(b: boolean): string {
 
 async function getPlayersTable(players: Player[]): Promise<string> {
   const playerNames: Record<number, string> = {};
-
-  var x = await DAPISteam()
-    .steam({ accountIds: players.map((p) => p.account_id) });
 
   await DAPISteam()
     .steam({ accountIds: players.map((p) => p.account_id) })
