@@ -7,12 +7,11 @@ import {
 } from "../../steam/deadlockApis";
 import deadlockJson from "../../../resources/deadlock.json";
 import {
-  BulkMetadata,
+  Metadata,
   Player,
-  PlayerAccolade,
+  Accolade,
+  MatchInfo,
 } from "../../types/steam/Deadlock";
-import { MatchSaltsResponse } from "../../../deadlock-ts";
-import { AxiosError } from "axios";
 import { GenericNumberObject } from "../../types/Generic";
 import { isSendableChannel } from "../../util/typeGuards";
 import { getTime } from "../../tasks/taskHelpers";
@@ -46,10 +45,10 @@ export default {
       try {
         await tryGetMatchData(interaction, matchId, userId);
         break;
-      } catch {
+      } catch (e) {
         if (fetchAttempts === 1 && isSendableChannel(interaction.channel)) {
           interaction.channel.send(
-            `Failed to get match ${matchId}, will retry in 30 minutes (silently)`
+            `Failed to get match ${matchId}, will retry in 30 minutes (silently)\n${e}`
           );
         }
 
@@ -64,38 +63,23 @@ async function tryGetMatchData(
   matchId: number,
   userId: number | null
 ) {
-  // I run this first just to check the salt exists, and it's ready to be fetched
-  const saltData: MatchSaltsResponse | null = await DAPIMatches()
-    .salts({ matchId })
-    .then((a) => (a.status <= 200 ? a.data : null))
-    .catch();
-
-  if (!saltData?.metadata_salt) {
-    throw new AxiosError();
-  }
-  
-  // For some reason the bulkMetadata signature returns number[]?
-  const bulkMetadata: BulkMetadata[] = (await DAPIMatches()
-    .bulkMetadata({
-      includeInfo: true,
-      includeMoreInfo: true,
-      includePlayerInfo: true,
-      includePlayerFinalStats: true,
-      matchIds: [matchId],
+  const metadata: Metadata = (await DAPIMatches()
+    .metadata({
+      matchId,
     })
-    .then((a) => a.data)) as BulkMetadata[];
-  const metadata: BulkMetadata = bulkMetadata[0];
+    .then((a) => a.data)) as Metadata;
+  const matchInfo: MatchInfo = metadata.match_info;
 
-  const playersTable: string = await getPlayersTable(metadata.players);
+  const playersTable: string = await getPlayersTable(matchInfo.players);
   const message = `
-Match ID: ${metadata.match_id}
+Match ID: ${matchInfo.match_id}
 
-**Start Time:** ${metadata.start_time}
-**Winning Team:** ${metadata.winning_team === "Team0" ? "The Archmother" : "The Hidden King"}
-**Duration:** ${sToMS(metadata.duration_s)}
-**High Skill Range?:** ${f(metadata.is_high_skill_range_parties)}
-**Low Priority Pool?:** ${f(metadata.low_pri_pool)}
-**New Player Pool?:** ${f(metadata.new_player_pool)}
+**Start Time:** ${matchInfo.start_time}
+**Winning Team:** ${matchInfo.winning_team === 0 ? "The Archmother" : "The Hidden King"}
+**Duration:** ${sToMS(matchInfo.duration_s)}
+**High Skill Range?:** ${f(matchInfo.is_high_skill_range_parties)}
+**Low Priority Pool?:** ${f(matchInfo.low_pri_pool)}
+**New Player Pool?:** ${f(matchInfo.new_player_pool)}
 
 ${wrapCodeBlockString(playersTable)}
 `;
@@ -106,7 +90,7 @@ ${wrapCodeBlockString(playersTable)}
   const accountId: number = userId ?? deadlockLinks[interaction.user.id];
 
   if (accountId ) {
-    const linkedPlayer: Player | undefined = metadata.players.find(
+    const linkedPlayer: Player | undefined = matchInfo.players.find(
       (p) => p.account_id === accountId
     );
 
@@ -121,7 +105,7 @@ ${wrapCodeBlockString(playersTable)}
 function sToMS(s: number): string {
   const minutes: number = Math.round(s / 60);
   const seconds: number = s % 60;
-  return `${minutes}:${seconds}`;
+  return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
 }
 
 function f(b: boolean): string {
@@ -130,6 +114,9 @@ function f(b: boolean): string {
 
 async function getPlayersTable(players: Player[]): Promise<string> {
   const playerNames: Record<number, string> = {};
+
+  var x = await DAPISteam()
+    .steam({ accountIds: players.map((p) => p.account_id) });
 
   await DAPISteam()
     .steam({ accountIds: players.map((p) => p.account_id) })
@@ -140,7 +127,7 @@ async function getPlayersTable(players: Player[]): Promise<string> {
     players.map(async (p) => ({
       name: playerNames[p.account_id].slice(0, 24),
       heroName: await getHeroNameFromId(p.hero_id),
-      buildId: p.hero_build_id,
+      buildId: "-",
       kills: p.kills,
       deaths: p.deaths,
       assists: p.assists,
@@ -152,7 +139,7 @@ async function getPlayersTable(players: Player[]): Promise<string> {
   const headerBar: string = "-".padEnd(header.length, "-");
   const tableA = `\
 ${playerData
-  .filter((p) => p.team === "Team0")
+  .filter((p) => p.team === 0)
   .map(
     (p) =>
       `${p.name.padEnd(24).slice(0, 24)} ${p.heroName.padEnd(12)} ${p.buildId
@@ -165,7 +152,7 @@ ${playerData
 `;
   const tableB = `\
 ${playerData
-  .filter((p) => p.team === "Team1")
+  .filter((p) => p.team === 1)
   .map(
     (p) =>
       `${p.name.padEnd(24).slice(0, 24)} ${p.heroName.padEnd(12)} ${p.buildId
@@ -188,7 +175,7 @@ ${tableB}`;
   return table;
 }
 
-function getPlayerAccolades(accolades: PlayerAccolade[]) {
+function getPlayerAccolades(accolades: Accolade[]) {
   const lineBreakers: number[] = [6, 11, 15, 26];
   const formattedAccolades: string = accolades
     .sort((a, b) => a.accolade_id - b.accolade_id)
