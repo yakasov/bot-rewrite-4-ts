@@ -21,15 +21,7 @@ export class VoiceRecognitionManager {
     private readonly onTranscript: (
       transcript: VoiceTranscript
     ) => Promise<void>
-  ) {
-    if (!azureSpeechKey) {
-      throw new Error("AZURE_SPEECH_KEY is not configured");
-    }
-
-    if (!azureSpeechRegion) {
-      throw new Error("AZURE_SPEECH_REGION is not configured");
-    }
-  }
+  ) {}
 
   public start(guild: Guild, channelId: string): void {
     this.stop(guild.id);

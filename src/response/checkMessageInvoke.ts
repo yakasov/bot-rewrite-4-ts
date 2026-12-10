@@ -16,14 +16,17 @@ import {
   sendCustomResponse,
 } from "./messageResponders";
 import { GenericStringOrListObject } from "../types/Generic.js";
+import tr from "googletrans";
+import cld from "cld";
 
-const responses: GenericStringOrListObject = responsesJson as GenericStringOrListObject;
+const responses: GenericStringOrListObject =
+  responsesJson as GenericStringOrListObject;
 
 /**
  * Handles miscellaneous invocations and subsequent functions.
- * 
- * @param message 
- * @param context 
+ *
+ * @param message
+ * @param context
  */
 export async function checkMessageInvoke(
   message: Message,
@@ -59,7 +62,11 @@ export async function checkMessageInvoke(
       if (typeof value == "string") {
         await sendCustomResponse(message, key, value);
       } else {
-        await sendCustomResponse(message, key, value[Math.floor(Math.random() * value.length)]);
+        await sendCustomResponse(
+          message,
+          key,
+          value[Math.floor(Math.random() * value.length)]
+        );
       }
       return;
     }
@@ -67,5 +74,36 @@ export async function checkMessageInvoke(
 
   if (context.config.bot.allowResponses) {
     await checkMessageReactions(message, context);
+  }
+}
+
+export async function checkMessageTranslatable(message: Message): Promise<void> {
+  const refetchedMessage = await message.channel.messages.fetch(message.id);
+  if (
+    refetchedMessage.embeds &&
+    refetchedMessage.embeds.length > 0 &&
+    refetchedMessage.embeds[0].data &&
+    refetchedMessage.embeds[0].data.description
+  ) {
+    tryTranslate(message, refetchedMessage.embeds[0].data.description);
+  }
+}
+
+export async function tryTranslate(message: Message, text: string): Promise<void> {
+  try {
+    const detection = await cld.detect(text);
+
+    if (
+      detection.languages.some((lang) => lang.code != "en" && lang.percent > 33)
+    ) {
+      const translation = await tr(text);
+
+      const repliedMessage: Message = await message.reply(
+        translation.text.split("**[💬]")[0]
+      );
+      await repliedMessage.suppressEmbeds();
+    }
+  } catch (error: unknown) {
+    console.error(error);
   }
 }

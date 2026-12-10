@@ -15,14 +15,6 @@ export class AzureSpeechRecognizer {
     region: string,
     events: AzureSpeechEvents
   ) {
-    if (!key) {
-      throw new Error("AZURE_SPEECH_KEY is not configured");
-    }
-
-    if (!region) {
-      throw new Error("AZURE_SPEECH_REGION is not configured");
-    }
-
     const speechConfig = sdk.SpeechConfig.fromSubscription(key, region);
     speechConfig.speechRecognitionLanguage = "en-GB";
     speechConfig.setProfanity(sdk.ProfanityOption.Raw);

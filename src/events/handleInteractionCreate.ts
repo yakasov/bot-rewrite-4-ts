@@ -15,7 +15,10 @@ export async function handleInteractionCreate(
   interaction: Interaction,
   context: BotContext
 ): Promise<void> {
-  if (!interaction.isChatInputCommand()) return;
+  if (
+    !interaction.isChatInputCommand() &&
+    !interaction.isMessageContextMenuCommand()
+  ) return;
 
   const command: Command | undefined = context.client.commands.get(
     interaction.commandName

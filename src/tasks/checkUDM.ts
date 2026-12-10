@@ -12,6 +12,8 @@ function toGB(bytes: number): string {
 }
 
 export async function checkUDM(context: BotContext): Promise<void> {
+  if (!KEYS.UDM_IP) return;
+  
   const dispatcher = new Agent({
     connect: {
       rejectUnauthorized: false,

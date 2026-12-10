@@ -21,18 +21,22 @@ process.on("unhandledRejection", (error) => {
 
 const config: Config = configJson;
 const botContext: BotContext = createBotContext(config);
-const voiceRecognitionManager = new VoiceRecognitionManager(
-  botContext,
-  THIS_ID_SHOULD_BE_VOICE_PROCESSED,
-  KEYS.AZURE_SPEECH_KEY ?? "",
-  KEYS.AZURE_SPEECH_REGION ?? "",
-  (transcript) => handleVoiceTranscriptFull(
-    transcript.guildId,
-    transcript.userId,
-    transcript.text,
-    botContext
-  )
-);
+const voiceRecognitionManager: VoiceRecognitionManager | null =
+  KEYS.AZURE_SPEECH_KEY && KEYS.AZURE_SPEECH_REGION
+    ? new VoiceRecognitionManager(
+        botContext,
+        THIS_ID_SHOULD_BE_VOICE_PROCESSED,
+        KEYS.AZURE_SPEECH_KEY,
+        KEYS.AZURE_SPEECH_REGION,
+        (transcript) =>
+          handleVoiceTranscriptFull(
+            transcript.guildId,
+            transcript.userId,
+            transcript.text,
+            botContext
+          )
+      )
+    : null;
 
 botContext.client.once(Events.ClientReady, async () => {
   await loadCommands(botContext.client);
@@ -50,24 +54,27 @@ botContext.client.on(Events.InteractionCreate, (interaction: Interaction) =>
 botContext.client.on(Events.MessageCreate, (message: Message) =>
   handleMessageCreate(message, botContext)
 );
-botContext.client.on(
-  Events.VoiceStateUpdate,
-  (oldState: VoiceState, newState: VoiceState) =>
-    handleVoiceStateUpdate(
-      oldState,
-      newState,
-      botContext,
-      voiceRecognitionManager
-    )
-);
+
+if (voiceRecognitionManager) {
+  botContext.client.on(
+    Events.VoiceStateUpdate,
+    (oldState: VoiceState, newState: VoiceState) =>
+      handleVoiceStateUpdate(
+        oldState,
+        newState,
+        botContext,
+        voiceRecognitionManager
+      )
+  );
+}
 
 messagePrototypeCatch();
 botContext.client.login();
 
 process.once("SIGINT", () => {
-  voiceRecognitionManager.stopAll();
+  voiceRecognitionManager?.stopAll();
 });
 
 process.once("SIGTERM", () => {
-  voiceRecognitionManager.stopAll();
+  voiceRecognitionManager?.stopAll();
 });

@@ -23,7 +23,9 @@ export async function rollingPresence(context: BotContext): Promise<void> {
       context,
       `Humidity ${context.weather?.weather.humidity}%, ${context.weather?.weather.description}`
     );
-    context.runState.presence = PresenceStates.UDM;
+    context.runState.presence = context.udm
+      ? PresenceStates.UDM
+      : PresenceStates.SPLASH;
   } else if (context.runState.presence === PresenceStates.UDM) {
     setPresence(
       context,

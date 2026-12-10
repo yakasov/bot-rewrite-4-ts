@@ -2,7 +2,6 @@ import { ActivityType } from "discord.js";
 import type { BotContext } from "../types/BotContext.d.ts";
 import { checkBirthdays } from "../tasks/checkBirthdays";
 import { checkMinecraftServer } from "../tasks/checkMinecraftServer";
-import { checkFortnite } from "../tasks/checkFortnite";
 import { getRandomSplash, getTime } from "../tasks/taskHelpers";
 import { checkVoiceChannels } from "../stats/addStatEvent";
 import { checkAllUserStats } from "../stats/statsHelpers";
